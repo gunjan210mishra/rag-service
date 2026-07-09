@@ -6,22 +6,24 @@ Built as an end-to-end example of taking an ML pipeline from a notebook-style sc
 
 ## Architecture
 
-Client (curl / browser / app)
-│
-│  POST /query {"question": "..."}
-▼
+```
+Client
+  │  POST /query {"question": "..."}
+  ▼
 FastAPI (app/main.py)
-│  - validates request (Pydantic)
-│  - loads RAGPipeline once at startup (not per-request)
-▼
+  │  - validates request (Pydantic)
+  │  - loads RAGPipeline once at startup (not per-request)
+  ▼
 RAGPipeline (app/rag_pipeline.py)
-│
-├─ 1. Embed the question (HuggingFace sentence-transformers)
-├─ 2. Similarity search against ChromaDB → top-k past Q&A pairs
-└─ 3. Pass retrieved context + question to Claude (Anthropic API)
-→ synthesized answer
-▼
+  │
+  ├─ 1. Embed the question (HuggingFace sentence-transformers)
+  ├─ 2. Similarity search against ChromaDB → top-k past Q&A pairs
+  └─ 3. Retrieved context + question → Claude (Anthropic API) → synthesized answer
+  ▼
 Response: { answer, sources, retrieval_latency_ms, generation_latency_ms }
+```
+
+Retrieval typically runs in 10–30ms; generation (the LLM call) takes 2–3 seconds — a ~100x gap that reflects the real bottleneck in any RAG system.
 
 ## Dataset
 
@@ -37,6 +39,7 @@ Response: { answer, sources, retrieval_latency_ms, generation_latency_ms }
 
 ## Project structure
 
+```
 rag-service/
 ├── app/
 │   ├── main.py           # FastAPI app: /health, /ingest, /query endpoints
@@ -46,6 +49,7 @@ rag-service/
 ├── .dockerignore
 ├── .gitignore
 └── README.md
+```
 
 ## Running locally (no Docker)
 
